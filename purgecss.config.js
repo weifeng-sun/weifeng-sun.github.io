@@ -23,5 +23,10 @@ module.exports = {
     // and page chrome (scroll-progress bar, ToC) bleeds through a zoomed image.
     "medium-zoom-overlay",
     "medium-zoom-image--opened",
+    "is-active",
+    "is-hidden",
+    "pub-panel--hidden",
+    "pub-tab--active",
+    "jemdoc-page",
   ],
 };

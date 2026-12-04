@@ -1,12 +1,12 @@
 ---
-papers: 39
+papers: 41
 all:
-  total: 19
-  first: 14
+  total: 20
+  first: 15
   cofirst: 3
   corresponding: 2
 selected:
-  total: 13
-  first: 10
-  cofirst: 3
+  total: 11
+  first: 11
+  cofirst: 0
   corresponding: 0

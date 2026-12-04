@@ -1,126 +1,212 @@
----
-layout: default
----
+<!doctype html>
+<html lang="{{ site.lang | default: 'en' }}">
+  <head>
+    {% include head.liquid %}
+  </head>
 
-<div class="academic-home">
-  <aside class="home-sidebar">
-    {% if page.profile.image %}
-      {% assign profile_image_path = page.profile.image | prepend: 'assets/img/' %}
-      {%
-        include figure.liquid loading="eager" path=profile_image_path class="home-profile-photo" alt=site.title
-        cache_bust=true
-      %}
-    {% endif %}
-    <h1 class="home-name">{{ site.title }}</h1>
-    {% if page.profile.position %}<p class="home-position">{{ page.profile.position }}</p>{% endif %}
-    {% if page.profile.affiliation %}<p class="home-affiliation">{{ page.profile.affiliation }}</p>{% endif %}
+  <body class="jemdoc-page">
+    <main class="jemdoc-sheet" role="main">
+      <!-- Hero -->
+      <header class="jemdoc-hero">
+        <div class="jemdoc-hero__info">
+          <h1 class="jemdoc-name">
+            {{ site.title }}{% if page.profile.chinese_name %} <span class="jemdoc-name-cn">({{ page.profile.chinese_name }})</span>{% endif %}
+          </h1>
+          {% if page.profile.position %}
+            <p class="jemdoc-role">{{ page.profile.position }}</p>
+          {% endif %}
+          {% if page.profile.affiliation %}
+            <p class="jemdoc-affiliation">{{ page.profile.affiliation }}</p>
+          {% endif %}
 
-    <ul class="home-links">
-      {% if page.profile.location %}
-        <li><i class="fa-solid fa-location-dot" aria-hidden="true"></i><span>{{ page.profile.location }}</span></li>
+          <div class="jemdoc-contact">
+            {% if page.profile.email %}
+              <div>
+                <strong>Email:</strong>
+                <a href="mailto:{{ page.profile.email }}">{{ page.profile.email }}</a>
+              </div>
+            {% endif %}
+            {% if page.profile.location %}
+              <div>
+                <strong>Location:</strong>
+                <span>{{ page.profile.location }}</span>
+              </div>
+            {% endif %}
+          </div>
+
+          <div class="jemdoc-links">
+            {% for link in page.profile.links %}
+              <a
+                class="jemdoc-bracket-link"
+                href="{{ link.url | relative_url }}"
+                {% if link.external %}target="_blank" rel="noopener noreferrer"{% endif %}
+              >[{{ link.label }}]</a>
+            {% endfor %}
+          </div>
+        </div>
+
+        {% if page.profile.image %}
+          {% assign profile_image_path = page.profile.image | prepend: 'assets/img/' %}
+          <div class="jemdoc-hero__photo">
+            <img
+              src="{{ profile_image_path | relative_url | bust_file_cache }}"
+              alt="{{ site.title }}"
+              class="jemdoc-photo"
+              loading="eager"
+            >
+          </div>
+        {% endif %}
+      </header>
+
+      <!-- Biography & Research Interests -->
+      <section class="jemdoc-section">
+        <h2 class="jemdoc-heading">Biography</h2>
+        <div class="jemdoc-bio">
+          {{ content }}
+        </div>
+
+        {% if page.research %}
+          {% if page.research.intro %}
+            <p class="jemdoc-research-intro">{{ page.research.intro }}</p>
+          {% endif %}
+          <ol class="jemdoc-research-list">
+            {% for item in page.research.items %}
+              <li>
+                <strong>{{ item.title }}:</strong> {{ item.text }}
+              </li>
+            {% endfor %}
+          </ol>
+        {% endif %}
+      </section>
+
+      <!-- Publications (Single-page Selected / Full toggle) -->
+      {% if page.selected_papers %}
+        <section class="jemdoc-section jemdoc-publications" id="publications">
+          <div class="jemdoc-heading-row">
+            <div class="jemdoc-heading-row__left">
+              <h2 class="jemdoc-heading">Publications</h2>
+              <div class="pub-toggle" role="tablist" aria-label="Publication filter">
+                <button
+                  type="button"
+                  class="pub-tab pub-tab--active"
+                  data-pub-target="pubs-selected"
+                  role="tab"
+                  aria-selected="true"
+                >Selected ({{ site.data.publication_stats.selected.total }})</button>
+                <button
+                  type="button"
+                  class="pub-tab"
+                  data-pub-target="pubs-full"
+                  role="tab"
+                  aria-selected="false"
+                >Full ({{ site.data.publication_stats.papers }})</button>
+              </div>
+            </div>
+            <span class="jemdoc-pub-legend">† first author · ‡ co-first · * corresponding</span>
+          </div>
+
+          <div id="pubs-selected" class="pub-panel">
+            {% include selected_papers.liquid %}
+          </div>
+
+          <div id="pubs-full" class="pub-panel pub-panel--hidden">
+            <div class="publications full-publications">
+              {% bibliography %}
+            </div>
+          </div>
+        </section>
       {% endif %}
-      {% for link in page.profile.links %}
-        <li>
-          <i class="{{ link.icon }}" aria-hidden="true"></i>
-          <a href="{{ link.url | relative_url }}" {% if link.external %}target="_blank" rel="noopener noreferrer"{% endif %}>{{ link.label }}</a>
-        </li>
-      {% endfor %}
-    </ul>
-  </aside>
 
-  <article class="home-content">
-    <section class="home-section home-intro">
-      {{ content }}
-    </section>
+      <!-- Experience & Education -->
+      {% if page.education %}
+        <section class="jemdoc-section">
+          <h2 class="jemdoc-heading">Experience &amp; Education</h2>
+          <ul class="jemdoc-timeline">
+            {% for item in page.education %}
+              <li>
+                <time>{{ item.period }}</time>
+                <span>{{ item.text }}</span>
+              </li>
+            {% endfor %}
+          </ul>
+        </section>
+      {% endif %}
 
-    {% if page.research %}
-      <section class="home-section">
-        <div class="section-heading">
-          <h2>Research Interests</h2>
-        </div>
-        {% assign scholar = site.data.scholar %}
-        {% comment %} Round down to a multiple of 5 strictly below the total, so "over N" stays true. {% endcomment %}
-        {% assign paper_floor = site.data.publication_stats.papers | minus: 1 | divided_by: 5 | times: 5 %}
-        {% capture citation_badge %}
-          <a class="citation-badge" href="https://scholar.google.com/citations?user={{ scholar.user_id }}&hl=en" target="_blank" rel="noopener noreferrer" title="Google Scholar, updated {{ scholar.last_updated }}">
-            <span class="citation-badge__label"><i class="fa-solid fa-graduation-cap" aria-hidden="true"></i> citations</span>
-            <span class="citation-badge__count">{{ scholar.citations }}</span>
-          </a>
-        {% endcapture %}
-        <p class="research-intro">
-          {{ page.research.intro | replace: '[papers]', paper_floor | replace: '[citations]', citation_badge }}
-        </p>
-        <ul class="research-list">
-          {% for item in page.research.items %}
-            <li><strong>{{ item.title }}:</strong> {{ item.text }}</li>
-          {% endfor %}
-        </ul>
-      </section>
-    {% endif %}
+      <!-- Honors & Awards -->
+      {% if page.awards %}
+        <section class="jemdoc-section">
+          <h2 class="jemdoc-heading">Honors &amp; Awards</h2>
+          <ul class="jemdoc-timeline jemdoc-timeline--compact">
+            {% for item in page.awards %}
+              <li>
+                <time>{{ item.year }}</time>
+                <span>{{ item.text }}</span>
+              </li>
+            {% endfor %}
+          </ul>
+        </section>
+      {% endif %}
 
-    {% if page.news %}
-      <section class="home-section">
-        <div class="section-heading">
-          <h2>News</h2>
-        </div>
-        <ul class="news-list">
-          {% for item in page.news %}
-            <li>
-              <time>{{ item.date }}</time>
-              <span>{{ item.text }}</span>
-            </li>
-          {% endfor %}
-        </ul>
-      </section>
-    {% endif %}
-
-    {% if page.selected_papers %}
-      <section class="home-section">
-        <div class="section-heading section-heading--link">
-          <h2>Selected Publications</h2>
-          <a href="{{ '/publications/' | relative_url }}">View all</a>
-        </div>
-        <p class="publication-note">† first author · ✰ co-first author · * corresponding author</p>
-        <div class="featured-publications">
-          {% include selected_papers.liquid %}
-        </div>
-      </section>
-    {% endif %}
-
-    {% if page.education or page.awards %}
-      <div class="home-columns">
-        {% if page.education %}
-          <section class="home-section">
-            <div class="section-heading">
-              <h2>Experience &amp; Education</h2>
-            </div>
-            <ul class="timeline-list">
-              {% for item in page.education %}
-                <li>
-                  <time>{{ item.period }}</time>
-                  <span>{{ item.text }}</span>
-                </li>
-              {% endfor %}
-            </ul>
-          </section>
+      <!-- Minimal Footer -->
+      <footer class="jemdoc-footer">
+        <span>© {{ 'now' | date: '%Y' }} {{ site.title }}</span>
+        {% if site.enable_darkmode %}
+          <button
+            id="light-toggle"
+            class="jemdoc-theme-btn"
+            type="button"
+            title="Switch color theme"
+            aria-label="Switch color theme"
+          >
+            <i class="fa-half-sun-moon" id="light-toggle-system"></i>
+            <i class="fa-solid fa-moon" id="light-toggle-dark"></i>
+            <i class="fa-solid fa-sun" id="light-toggle-light"></i>
+          </button>
         {% endif %}
+      </footer>
+    </main>
 
-        {% if page.awards %}
-          <section class="home-section">
-            <div class="section-heading">
-              <h2>Awards</h2>
-            </div>
-            <ul class="timeline-list">
-              {% for item in page.awards %}
-                <li>
-                  <time>{{ item.year }}</time>
-                  <span>{{ item.text }}</span>
-                </li>
-              {% endfor %}
-            </ul>
-          </section>
-        {% endif %}
-      </div>
-    {% endif %}
-  </article>
-</div>
+    <script>
+      (function () {
+        function numberPanel(panelId) {
+          var panel = document.getElementById(panelId);
+          if (!panel) return;
+          var items = panel.querySelectorAll('ol.bibliography > li');
+          var total = items.length;
+          items.forEach(function (li, index) {
+            var numEl = li.querySelector('.pub-index');
+            if (numEl) {
+              numEl.textContent = '[' + (total - index) + ']';
+            }
+          });
+        }
+
+        numberPanel('pubs-selected');
+        numberPanel('pubs-full');
+
+        var tabs = document.querySelectorAll('.pub-tab');
+        var panels = document.querySelectorAll('.pub-panel');
+        tabs.forEach(function (tab) {
+          tab.addEventListener('click', function () {
+            var targetId = tab.getAttribute('data-pub-target');
+            tabs.forEach(function (t) {
+              var active = t === tab;
+              t.classList.toggle('pub-tab--active', active);
+              t.setAttribute('aria-selected', active ? 'true' : 'false');
+            });
+            panels.forEach(function (p) {
+              p.classList.toggle('pub-panel--hidden', p.id !== targetId);
+            });
+          });
+        });
+
+        var toggleBtn = document.getElementById('light-toggle');
+        if (toggleBtn && typeof toggleThemeSetting === 'function') {
+          toggleBtn.addEventListener('click', function () {
+            toggleThemeSetting();
+          });
+        }
+      })();
+    </script>
+  </body>
+</html>

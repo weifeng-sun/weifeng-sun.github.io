@@ -23,14 +23,16 @@ module SelectedPublications
 
     selected = entries.filter_map do |entry|
       contribution = field(entry[:body], "contribution")
-      next unless RANK.key?(contribution)
-      next unless ccf_a?(entry[:body])
+      include_in_selected =
+        (contribution == "first" && first_listed_author?(entry[:body]) && ccf_a_or_b?(entry[:body])) ||
+        (contribution == "corresponding" && ccf_a?(entry[:body]))
+      next unless include_in_selected
 
       year = field(entry[:body], "year").to_i
       entry.merge(rank: RANK[contribution], year: year)
     end
 
-    selected.sort_by! { |entry| [entry[:rank], -entry[:year], entry[:index]] }
+    selected.sort_by! { |entry| [-entry[:year], entry[:rank], entry[:index]] }
     content = selected.map { |entry| entry[:body].strip }.join("\n\n")
     File.write(output_path, "---\n---\n\n#{content}\n")
     File.write(stats_path, stats_yaml(entries, marked_entries, selected))
@@ -75,6 +77,18 @@ module SelectedPublications
 
   def self.ccf_a?(entry)
     entry.match?(/CCF\s*-\s*A/i)
+  end
+
+  def self.ccf_a_or_b?(entry)
+    entry.match?(/CCF\s*-\s*[AB]/i)
+  end
+
+  def self.first_listed_author?(entry)
+    author = field(entry, "author")
+    return false unless author
+
+    first_author = author.split(/\s+and\s+/i).first.to_s.strip
+    first_author.match?(/\A(weifeng\s+sun|sun,\s*weifeng)\z/i)
   end
 
   def self.stats_yaml(entries, marked_entries, selected)
