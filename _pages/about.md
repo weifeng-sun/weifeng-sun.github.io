@@ -35,7 +35,7 @@ research:
     - title: Security and Trustworthiness of Code LLMs
       text: secure code generation and model editing (ISSTA’26, TSE’26), adversarial and jailbreak attacks on code models (ICSE’25, TSE’26, ACL’26), security risks of LLM long-term memory (ISSTA’26), social bias in LLM-generated code (ASE’26), and vulnerability detection (Internetware’24).
     - title: LLMs and Agents for Software Engineering
-      text: code generation (AAAI’26, AAAI’27), generation-quality enhancement and knowledge distillation for code models (TOSEM’26, EMSE’26), LLM-based and multi-agent program repair (ASE’26), and reliability of agent systems (ASE’26).
+      text: code generation (AAAI’26, AAAI’27), generation-quality enhancement and knowledge distillation for code models (TOSEM’26, EMSE’26), LLM-based and multi-agent program repair (ASE’26), and reliability of agent systems (ASE’26, ICLR’27).
     - title: Software Testing and Assertion Generation
       text: assertion generation (ASE’23, TOSEM’24, TSE’25, ISSTA’26), testing of deep learning systems (TSE’23, TOSEM’24, TSE’25), and adaptive random testing and test prioritization (TSE’19, TR’19, TSE’24).
     - title: Software Evolution and Maintenance
